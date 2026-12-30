@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Operating point per latency budget: the (model, $r$) with the best \emph{validation} mean macro-F1 whose batch-1 latency fits the budget; test F1 reported. Where DeiT-S/16 is selected, its lead rests on 2 validation frames and we recommend ResNet-50 instead (see text). CPU: fp32, 4 threads (in-vehicle proxy); 33\,ms = 30 FPS. GPU: bf16, CUDA-graph replay.}
+\label{tab:oppoint}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lllrrr}
+\toprule
+Budget & Model & $r$ & ms & Val F1 & Test F1 \\
+\midrule
+CPU $\le$ 15\,ms & ResNet-50 & 0 & 14.1 & 74.7 & 72.7 \\
+CPU $\le$ 20\,ms & DeiT-S/16 & 14 & 19.7 & 74.7 & 70.9 \\
+CPU $\le$ 33\,ms & DeiT-S/16 & 0 & 27.4 & 75.5 & 68.9 \\
+CPU $\le$ 66\,ms & ViT-B/16, trained with $r=16$ & 16 & 59.5 & 77.6 & 73.2 \\
+CPU $\le$ 100\,ms & ViT-B/16 & 4 & 92.8 & 78.3 & 73.5 \\
+GPU $\le$ 1\,ms & DeiT-S/16 & 0 & 0.7 & 75.5 & 68.9 \\
+GPU $\le$ 2\,ms & ViT-B/16 & 6 & 1.9 & 78.3 & 73.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

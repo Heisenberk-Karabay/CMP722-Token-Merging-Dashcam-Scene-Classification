@@ -1,0 +1,229 @@
+[pipeline] sweep done Mon Oct 26 22:57:20 TSS 2026
+[train] deit_s size 224 train 18899 val 7000 params 21.7M r_train 0
+  it 100/147 loss 2.5671 weather 1.050 scene 1.023 timeofday 0.494 lr 2.96e-04 257 img/s
+[epoch 1/3] loss 2.4512 337 img/s 56s | val weather: acc 0.8210 F1 0.5924 | scene: acc 0.7519 F1 0.3613 | timeofday: acc 0.9321 F1 0.7871 | mean F1 0.5803
+  it 100/147 loss 2.0889 weather 0.792 scene 0.881 timeofday 0.416 lr 1.64e-04 923 img/s
+[epoch 2/3] loss 2.0780 944 img/s 20s | val weather: acc 0.8456 F1 0.6310 | scene: acc 0.7848 F1 0.4107 | timeofday: acc 0.9397 F1 0.8210 | mean F1 0.6209
+  it 100/147 loss 1.9284 weather 0.715 scene 0.812 timeofday 0.401 lr 1.48e-05 919 img/s
+[epoch 3/3] loss 1.9273 941 img/s 20s | val weather: acc 0.8533 F1 0.6443 | scene: acc 0.7899 F1 0.4630 | timeofday: acc 0.9439 F1 0.8494 | mean F1 0.6522
+[train] done; best val mean macro-F1 0.6522
+Traceback (most recent call last):
+  File "<project>\.venv\Lib\site-packages\httpx2\_transports\default.py", line 98, in map_httpcore_exceptions
+    yield
+  File "<project>\.venv\Lib\site-packages\httpx2\_transports\default.py", line 245, in handle_request
+    resp = self._pool.handle_request(req)
+  File "<project>\.venv\Lib\site-packages\httpcore2\_sync\connection_pool.py", line 242, in handle_request
+    raise exc from None
+  File "<project>\.venv\Lib\site-packages\httpcore2\_sync\connection_pool.py", line 224, in handle_request
+    response = connection.handle_request(pool_request.request)
+  File "<project>\.venv\Lib\site-packages\httpcore2\_sync\connection.py", line 96, in handle_request
+    return self._connection.handle_request(request)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "<project>\.venv\Lib\site-packages\httpcore2\_sync\http11.py", line 125, in handle_request
+    raise exc
+  File "<project>\.venv\Lib\site-packages\httpcore2\_sync\http11.py", line 97, in handle_request
+    ) = self._receive_response_headers(**kwargs)
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<project>\.venv\Lib\site-packages\httpcore2\_sync\http11.py", line 167, in _receive_response_headers
+    event = self._receive_event(timeout=timeout)
+  File "<project>\.venv\Lib\site-packages\httpcore2\_sync\http11.py", line 200, in _receive_event
+    data = self._network_stream.read(self.READ_NUM_BYTES, timeout=timeout)
+  File "<project>\.venv\Lib\site-packages\httpcore2\_backends\sync.py", line 125, in read
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "<home>\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "<project>\.venv\Lib\site-packages\httpcore2\_exceptions.py", line 17, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore2.ReadError: [WinError 10054] Varolan bir bağlantı uzaktaki bir ana bilgisayar tarafından zorla kapatıldı
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<project>\scripts\train.py", line 130, in <module>
+    main(get_args())
+    ~~~~^^^^^^^^^^^^
+  File "<project>\scripts\train.py", line 64, in main
+    model = build_model(args.backbone, drop_path=args.drop_path)
+  File "<project>\src\dcr\models.py", line 60, in build_model
+    return MultiTaskNet(backbone, **kw)
+  File "<project>\src\dcr\models.py", line 27, in __init__
+    self.backbone = timm.create_model(cfg["timm"], pretrained=pretrained, num_classes=0,
+                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                      drop_path_rate=drop_path)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>\.venv\Lib\site-packages\timm\models\_factory.py", line 175, in create_model
+    model = create_fn(
+        pretrained=pretrained,
+    ...<3 lines>...
+        **kwargs,
+    )
+  File "<project>\.venv\Lib\site-packages\timm\models\deit.py", line 269, in deit_small_patch16_224
+    model = _create_deit('deit_small_patch16_224', pretrained=pretrained, **dict(model_args, **kwargs))
+  File "<project>\.venv\Lib\site-packages\timm\models\deit.py", line 133, in _create_deit
+    model = build_model_with_cfg(
+        model_cls,
+    ...<4 lines>...
+        **kwargs,
+    )
+  File "<project>\.venv\Lib\site-packages\timm\models\_builder.py", line 459, in build_model_with_cfg
+    load_pretrained(
+    ~~~~~~~~~~~~~~~^
+        model,
+        ^^^^^^
+    ...<5 lines>...
+        cache_dir=cache_dir,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<project>\.venv\Lib\site-packages\timm\models\_builder.py", line 228, in load_pretrained
+    state_dict = load_state_dict_from_hf(pretrained_loc, weights_only=True, cache_dir=cache_dir)
+  File "<project>\.venv\Lib\site-packages\timm\models\_hub.py", line 238, in load_state_dict_from_hf
+    cached_safe_file = hf_hub_download(
+        repo_id=hf_model_id,
+    ...<2 lines>...
+        cache_dir=cache_dir,
+    )
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 276, in _inner
+    return fn(*args, **kwargs)
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1047, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+        # Destination
+    ...<15 lines>...
+        dry_run=dry_run,
+    )
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1117, in _hf_hub_download_to_cache_dir
+    (url_to_download, etag, commit_hash, expected_size, xet_file_data, head_call_error) = _get_metadata_or_catch_error(
+                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        repo_id=repo_id,
+        ^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        tree_cache_folder=storage_folder,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1762, in _get_metadata_or_catch_error
+    metadata = get_hf_file_metadata(
+        url=url,
+    ...<4 lines>...
+        retry_on_errors=retry_on_errors,
+    )
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1669, in get_hf_file_metadata
+    response = _httpx2_follow_hub_redirects_with_backoff(
+        method="HEAD", url=url, headers=hf_headers, timeout=timeout, retry_on_errors=retry_on_errors
+    )
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 764, in _httpx2_follow_hub_redirects_with_backoff
+    response = http_backoff(
+        method=method,
+    ...<3 lines>...
+        **no_retry_kwargs,
+    )
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 637, in http_backoff
+    return next(
+        _http_backoff_base(
+    ...<9 lines>...
+        )
+    )
+  File "<project>\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 545, in _http_backoff_base
+    response = client.request(method=method, url=url, **kwargs)
+  File "<project>\.venv\Lib\site-packages\httpx2\_client.py", line 796, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>\.venv\Lib\site-packages\httpx2\_client.py", line 979, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "<project>\.venv\Lib\site-packages\httpx2\_client.py", line 1007, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "<project>\.venv\Lib\site-packages\httpx2\_client.py", line 1042, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "<project>\.venv\Lib\site-packages\httpx2\_client.py", line 1075, in _send_single_request
+    response = transport.handle_request(request)
+  File "<project>\.venv\Lib\site-packages\httpx2\_transports\default.py", line 244, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<home>\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "<project>\.venv\Lib\site-packages\httpx2\_transports\default.py", line 115, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ReadError: [WinError 10054] Varolan bir bağlantı uzaktaki bir ana bilgisayar tarafından zorla kapatıldı
+Traceback (most recent call last):
+  File "<project>\scripts\sweep_alpha.py", line 35, in <module>
+    main()
+    ~~~~^^
+  File "<project>\scripts\sweep_alpha.py", line 23, in main
+    subprocess.run([sys.executable, "scripts/train.py", "--backbone", "deit_s", "--lr", str(lr),
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "--epochs", "3", "--subset", "0.3", "--warmup-epochs", "0.5", "--patience", "99",
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "--workers", "12", "--cw-alpha", str(a), "--out", str(run)], check=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Programs\Python\Python313\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['<home>\\Desktop\\aliseydi\\.venv\\Scripts\\python.exe', 'scripts/train.py', '--backbone', 'deit_s', '--lr', '0.0003', '--epochs', '3', '--subset', '0.3', '--warmup-epochs', '0.5', '--patience', '99', '--workers', '12', '--cw-alpha', '0.25', '--out', 'outputs\\sweep\\deit_s_lr0.0003_alpha0.25']' returned non-zero exit status 1.
+[pipeline] run_all exit 1 Mon Oct 26 22:59:29 TSS 2026
+[pipeline] restart (offline) Mon Oct 26 23:00:17 TSS 2026
+[train] deit_s size 224 train 18899 val 7000 params 21.7M r_train 0
+  it 100/147 loss 3.4719 weather 1.325 scene 1.583 timeofday 0.564 lr 2.96e-04 242 img/s
+[epoch 1/3] loss 3.3495 319 img/s 59s | val weather: acc 0.8188 F1 0.5987 | scene: acc 0.7572 F1 0.4573 | timeofday: acc 0.9340 F1 0.8084 | mean F1 0.6215
+  it 100/147 loss 2.9540 weather 1.044 scene 1.423 timeofday 0.487 lr 1.64e-04 920 img/s
+[epoch 2/3] loss 2.9396 942 img/s 20s | val weather: acc 0.8450 F1 0.6351 | scene: acc 0.7822 F1 0.5034 | timeofday: acc 0.9424 F1 0.8495 | mean F1 0.6626
+  it 100/147 loss 2.7704 weather 0.959 scene 1.345 timeofday 0.467 lr 1.48e-05 920 img/s
+[epoch 3/3] loss 2.7661 941 img/s 20s | val weather: acc 0.8523 F1 0.6478 | scene: acc 0.7934 F1 0.5745 | timeofday: acc 0.9432 F1 0.8598 | mean F1 0.6940
+[train] done; best val mean macro-F1 0.6940
+[train] deit_s size 224 train 18899 val 7000 params 21.7M r_train 0
+  it 100/147 loss 15.9261 weather 3.121 scene 11.981 timeofday 0.824 lr 2.96e-04 258 img/s
+[epoch 1/3] loss 15.1011 338 img/s 56s | val weather: acc 0.0525 F1 0.1574 | scene: acc 0.0006 F1 0.0445 | timeofday: acc 0.9011 F1 0.8158 | mean F1 0.3393
+  it 100/147 loss 14.0020 weather 2.620 scene 10.686 timeofday 0.695 lr 1.64e-04 918 img/s
+[epoch 2/3] loss 14.0289 940 img/s 20s | val weather: acc 0.0745 F1 0.2186 | scene: acc 0.0024 F1 0.1699 | timeofday: acc 0.8974 F1 0.8168 | mean F1 0.4018
+  it 100/147 loss 14.1822 weather 2.477 scene 11.033 timeofday 0.672 lr 1.48e-05 921 img/s
+[epoch 3/3] loss 13.9045 941 img/s 20s | val weather: acc 0.1056 F1 0.2834 | scene: acc 0.0027 F1 0.1737 | timeofday: acc 0.8863 F1 0.8057 | mean F1 0.4210
+[train] done; best val mean macro-F1 0.4210
+{
+  "0": 0.6522426428084475,
+  "0.25": 0.6940427170745137,
+  "0.5": 0.6808394770139224,
+  "1": 0.42095275267993276,
+  "best_alpha": 0.25
+}
+[pipeline] alpha done Mon Oct 26 23:04:31 TSS 2026
+$ <project>\.venv\Scripts\python.exe scripts/train.py --backbone resnet50 --epochs 15 --batch-size 128 --lr 0.003 --train-r 0 --cw-alpha 0.25 --workers 12 --out outputs\runs\resnet50  > outputs\logs\train_resnet50.log
+$ <project>\.venv\Scripts\python.exe scripts/train.py --backbone deit_s --epochs 15 --batch-size 128 --lr 0.0003 --train-r 0 --cw-alpha 0.25 --workers 12 --out outputs\runs\deit_s  > outputs\logs\train_deit_s.log
+$ <project>\.venv\Scripts\python.exe scripts/train.py --backbone vit_b --epochs 10 --batch-size 128 --lr 0.0001 --train-r 0 --cw-alpha 0.25 --workers 12 --out outputs\runs\vit_b  > outputs\logs\train_vit_b.log
+$ <project>\.venv\Scripts\python.exe scripts/train.py --backbone deit_s --epochs 15 --batch-size 128 --lr 0.0003 --train-r 8 --cw-alpha 0.25 --workers 12 --out outputs\runs\deit_s_tome8  > outputs\logs\train_deit_s_tome8.log
+$ <project>\.venv\Scripts\python.exe scripts/train.py --backbone deit_s --epochs 15 --batch-size 128 --lr 0.0003 --train-r 16 --cw-alpha 0.25 --workers 12 --out outputs\runs\deit_s_tome16  > outputs\logs\train_deit_s_tome16.log
+$ <project>\.venv\Scripts\python.exe scripts/train.py --backbone vit_b --epochs 10 --batch-size 128 --lr 0.0001 --train-r 16 --cw-alpha 0.25 --workers 12 --out outputs\runs\vit_b_tome16  > outputs\logs\train_vit_b_tome16.log
+$ <project>\.venv\Scripts\python.exe scripts/train.py --backbone vit_b_384 --epochs 6 --batch-size 32 --lr 5e-05 --train-r 0 --cw-alpha 0.25 --workers 12 --out outputs\runs\vit_b_384  > outputs\logs\train_vit_b_384.log
+$ <project>\.venv\Scripts\python.exe scripts/train.py --backbone vit_b_384 --epochs 6 --batch-size 32 --lr 5e-05 --train-r 32 --cw-alpha 0.25 --workers 12 --out outputs\runs\vit_b_384_tome32  > outputs\logs\train_vit_b_384_tome32.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/resnet50 --split val --r 0  > outputs\logs\eval_resnet50.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/resnet50 --split test --r 0  > outputs\logs\eval_resnet50.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/deit_s --split val --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_deit_s.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/deit_s --split test --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_deit_s.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/vit_b --split val --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_vit_b.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/vit_b --split test --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_vit_b.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/deit_s_tome8 --split val --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_deit_s_tome8.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/deit_s_tome8 --split test --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_deit_s_tome8.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/deit_s_tome16 --split val --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_deit_s_tome16.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/deit_s_tome16 --split test --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_deit_s_tome16.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/vit_b_tome16 --split val --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_vit_b_tome16.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/vit_b_tome16 --split test --r 0 2 4 6 8 10 12 14 16  > outputs\logs\eval_vit_b_tome16.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/vit_b_384 --split val --r 0 8 16 24 32 40 47  > outputs\logs\eval_vit_b_384.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/vit_b_384 --split test --r 0 8 16 24 32 40 47  > outputs\logs\eval_vit_b_384.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/vit_b_384_tome32 --split val --r 0 8 16 24 32 40 47  > outputs\logs\eval_vit_b_384_tome32.log
+$ <project>\.venv\Scripts\python.exe scripts/evaluate.py --run outputs/runs/vit_b_384_tome32 --split test --r 0 8 16 24 32 40 47  > outputs\logs\eval_vit_b_384_tome32.log
+$ <project>\.venv\Scripts\python.exe scripts/zeroshot.py --vlm clip_b32 siglip2_b16 siglip2_so400m  > outputs\logs\zeroshot.log
+$ <project>\.venv\Scripts\python.exe scripts/benchmark.py --models resnet50 deit_s vit_b vit_b_384 clip_b32 siglip2_b16 siglip2_so400m  > outputs\logs\bench.log
+[pipeline] run_all exit 0 Tue Oct 27 03:59:56 TSS 2026

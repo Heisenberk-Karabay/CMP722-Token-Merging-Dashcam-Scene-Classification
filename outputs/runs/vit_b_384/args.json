@@ -1,0 +1,24 @@
+{
+  "backbone": "vit_b_384",
+  "root": "data",
+  "out": "outputs\\runs\\vit_b_384",
+  "epochs": 6,
+  "batch_size": 32,
+  "lr": 5e-05,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1.0,
+  "smoothing": 0.1,
+  "drop_path": 0.1,
+  "cw_alpha": 0.25,
+  "head_weights": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "train_r": 0,
+  "patience": 3,
+  "subset": 1.0,
+  "workers": 12,
+  "seed": 0,
+  "max_steps": 0
+}

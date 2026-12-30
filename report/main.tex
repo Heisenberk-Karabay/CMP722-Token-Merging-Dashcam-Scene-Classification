@@ -1,0 +1,290 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+% many full-width figures: let up to two share the top of a page
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\floatpagefraction}{0.8}
+
+\begin{document}
+
+\title{Fast Driving-Condition Recognition with Token-Merged Vision Transformers: Accuracy, Speed and a Zero-Shot VLM Comparison on BDD100K}
+
+\author{\IEEEauthorblockN{Hasan Berk Karabay}
+\IEEEauthorblockA{Dept.\ of Computer Engineering\\
+Hacettepe University, Ankara, T\"urkiye}}
+
+\maketitle
+
+\begin{abstract}
+Knowing the weather, road type and time of day from a dashcam frame lets a vehicle adapt its perception, but the classifier has to fit an in-vehicle latency budget. We study this task on BDD100K under a leakage-free, session-grouped protocol (63k training, 7k validation and 10k test frames) and ask two questions: how far Token Merging (ToMe) can speed up Vision Transformers (ViTs) before they confuse similar conditions, and whether zero-shot vision-language models (VLMs) make task-specific training unnecessary. A multi-task ViT-B/16 reaches 73.6 mean macro-F1 (86.1\% mean accuracy) and raises the per-class accuracy of the BDD100K tagging baseline from 61.1 to 66.8\% for weather and from 50.9 to 64.1\% for scene. Applied to the trained model without retraining, ToMe with $r=16$ halves the FLOPs, raises GPU throughput $1.74\times$ and CPU speed $1.69\times$, and changes mean macro-F1 by $-0.3$ points (not significant) and mean accuracy by $-0.24$ points (significant but small). At 384 pixels even the largest merge rate (31 of 577 tokens left) costs nothing measurable at a $1.93\times$ CPU speed-up. Merging flips only low-confidence predictions; the classes that lose most are \emph{partly cloudy} and \emph{residential}, whose ambiguous frames drift towards \emph{clear} and \emph{city street}. Fine-tuning with merging is not significantly better than merging after training, but trains $1.4$--$1.7\times$ faster. At batch size~1 the eager GPU forward is bound by kernel launches and ToMe makes it $2.1$--$3.4\times$ slower; replaying the network as a CUDA graph removes this overhead. Zero-shot CLIP and SigLIP~2 reach only 47--54 mean macro-F1; a linear probe on SigLIP~2 So400m features comes within 1.8 points of the ViT-B/16 but is $12$--$19\times$ slower. We recommend a model and merge rate per latency budget, and find that most of the remaining confident errors are label errors or genuinely ambiguous frames.
+\end{abstract}
+
+\begin{IEEEkeywords}
+token merging, vision transformer, driving conditions, BDD100K, zero-shot classification, efficient inference
+\end{IEEEkeywords}
+
+\section{Introduction}
+A driver-assist or autonomous system has to know the conditions it is driving in, in real time and on in-vehicle hardware. Rain, fog, snow and darkness, and the road type (highway, city street, tunnel), change how every downstream module behaves: detectors lose accuracy at night, braking distances grow in rain and lane models fail in tunnels. A fast and reliable condition recognizer lets the vehicle switch perception models, raise safety margins or warn the driver.
+
+Vision Transformers (ViTs)~\cite{dosovitskiy2021vit,touvron2021deit} are among the most accurate image classifiers, but their cost grows with the number of image tokens. Token Merging (ToMe)~\cite{bolya2023tome} speeds up an existing ViT by merging similar tokens inside the network without changing its weights. How much merging a driving-condition classifier tolerates before it confuses similar conditions such as \emph{overcast} vs.\ \emph{partly cloudy} or \emph{dawn/dusk} vs.\ \emph{night} has not been measured. A second open question is whether task-specific training is needed at all: vision-language models (VLMs) such as CLIP~\cite{radford2021clip} and SigLIP~2~\cite{tschannen2025siglip2} classify images zero-shot from text prompts.
+
+We study both questions on BDD100K~\cite{yu2020bdd100k}: given a single dashcam frame, predict its weather, scene and time of day, as accurately as possible within an in-vehicle latency budget. Our contributions are:
+\begin{itemize}
+\item a leakage-free, session-grouped and class-stratified protocol for BDD100K image tags, and multi-task CNN and ViT baselines trained under it;
+\item a re-implementation of ToMe for current \texttt{timm}~\cite{wightman2019timm}, verified against the official code, and a measurement of accuracy vs.\ throughput, latency and FLOPs when merging is applied after training (M1) and during fine-tuning (M2);
+\item a per-class analysis of which conditions break first as merging grows;
+\item a comparison with zero-shot and linear-probe VLMs, and a recommended operating point per latency budget, chosen on validation data only;
+\item a Gradio demo with live predictions, frame rate, a merge-rate slider and token-merge maps.
+\end{itemize}
+
+\section{Related Work}
+\textbf{Driving-condition recognition.} BDD100K~\cite{yu2020bdd100k} tags every key frame with weather, scene type and time of day. Its authors report a DLA-34~\cite{yu2018dla} tagging baseline whose average per-class accuracy is only 61.1\% for weather and 50.9\% for scene, with 0\% on the rarest classes (\emph{foggy}, \emph{gas station}), which shows that the task is far from solved despite its apparent simplicity.
+
+\textbf{Efficient ViTs.} DeiT~\cite{touvron2021deit} and AugReg~\cite{steiner2022augreg} made ViTs trainable without huge private data. Token pruning methods such as DynamicViT~\cite{rao2021dynamicvit} and EViT~\cite{liang2022evit} drop tokens and need training. ToMe~\cite{bolya2023tome} instead \emph{merges} tokens with a parameter-free bipartite matching, so it applies to off-the-shelf models and keeps the batch shape static, which suits deployment.
+
+\textbf{Zero-shot VLMs.} CLIP~\cite{radford2021clip} aligns images with text by contrastive pre-training; SigLIP~2~\cite{tschannen2025siglip2} uses a sigmoid loss with captioning and self-distillation objectives and is a strong current open encoder. Both can classify images by comparing them with embedded class prompts, without task-specific training.
+
+\section{Dataset and Protocol}
+\label{sec:data}
+\textbf{Data.} BDD100K contains 100k driving videos recorded in diverse US cities; the frame at the 10th second of each video is released as a $1280\times720$ image (70k train, 10k val, 20k unlabeled test). Each frame carries three tags (Table~\ref{tab:data}): weather (6 classes), scene (6) and time of day (3), plus an \emph{undefined} value. The distributions are heavily skewed: \emph{foggy}, \emph{tunnel} and \emph{gas station} together make up under 0.5\% of the training frames. We took the tags of the official \texttt{bdd100k\_labels\_images\_\{train,val\}.json} from a public mirror and verified the 10k val tags against a second independent mirror (10{,}000/10{,}000 identical on all three heads).
+
+\input{tables/data}
+
+\textbf{Splits.} The official val split is our held-out \emph{test} set and is used only for reporting. A validation split (early stopping, learning-rate and class-weight selection, operating-point selection) is carved from the official train split. Frames whose file names share the same prefix come from the same recording session (48{,}097 sessions, up to 48 frames each); near-duplicate frames of one drive on both sides of a split would inflate validation scores. We therefore use a stratified \emph{group} split (10 folds, one fold for validation) with the session as the group and, as stratification key, each frame's globally rarest tag, so that rare classes are spread proportionally. The official train/val split is itself session-disjoint except for one session; its 4 train frames are dropped. The result is 62{,}996 train, 7{,}000 val and 10{,}000 test frames with zero sessions shared between any two splits.
+
+\textbf{Undefined tags.} A frame whose tag is \emph{undefined} for one head is masked out of that head's loss and metrics but still trains and evaluates the other two heads.
+
+\textbf{Pre-processing and augmentation.} Frames are resized once to 16:9 caches ($455\times256$ for 224-pixel models, $768\times432$ for 384-pixel models), which makes data loading about $8\times$ cheaper. At test time the whole frame is resized to $S\times S$ ($S=224$ or $384$), so no part of the sky or road is cropped away. Training uses a small rotation ($\pm5^\circ$), a mild random-resized crop (60--100\% of the area, aspect ratio around 16:9, then resized to $S\times S$ like at test time) and horizontal flips. Brightness, contrast and colour jitter are deliberately \emph{not} used, because they can change the true label: darkening a day image makes it look like dusk, desaturating it looks like fog.
+
+\section{Method}
+\subsection{Multi-task classifiers (B0, B1)}
+A shared backbone produces one feature vector per frame; three linear heads predict weather, scene and time of day. B0 uses ResNet-50~\cite{he2016resnet}; B1 uses DeiT-S/16~\cite{touvron2021deit} and ViT-B/16 (AugReg~\cite{steiner2022augreg} ImageNet-21k$\rightarrow$1k weights) at 224 pixels, and ViT-B/16 at 384 pixels, where merging saves the most. All start from ImageNet-pretrained \texttt{timm} weights. The loss is
+\begin{equation}
+\mathcal{L}=\sum_{h\in\{\mathrm{wea},\mathrm{sce},\mathrm{tod}\}} \frac{\sum_i m_{ih}\, w^h_{y_{ih}}\, \ell_{\mathrm{CE}}^{\mathrm{ls}}(\mathbf{z}_{ih}, y_{ih})}{\sum_i m_{ih}\, w^h_{y_{ih}}},
+\qquad w^h_c\propto n_{hc}^{-\alpha},
+\end{equation}
+where $m_{ih}$ masks undefined tags, $\ell^{\mathrm{ls}}_{\mathrm{CE}}$ is cross-entropy with label smoothing 0.1 and the class weights $w^h_c$ (normalised to a sample-weighted mean of 1) counter the class imbalance; $\alpha$ is selected on validation (Sec.~\ref{sec:setup}).
+
+\subsection{Token Merging (M1, M2)}
+In every transformer block, ToMe merges $r$ tokens between the attention and the MLP. The $N$ tokens are split alternately into sets $\mathcal{A}$ and $\mathcal{B}$; the similarity of two tokens is the cosine similarity of their attention keys averaged over heads. Every token in $\mathcal{A}$ is linked to its most similar token in $\mathcal{B}$, the $r$ most similar links are kept, and each kept pair is merged by a size-weighted average
+\begin{equation}
+\mathbf{x}' = \frac{s_a\mathbf{x}_a + s_b\mathbf{x}_b}{s_a+s_b},\qquad s'=s_a+s_b,
+\end{equation}
+where $s$ counts the input patches a token represents. The class token is never merged. \emph{Proportional attention} adds $\log s_j$ to the attention logits of key $j$, so a merged token weighs as much as the patches it replaces. After $L$ blocks, $N-Lr$ tokens remain (the last blocks are capped at merging half of the remaining tokens); for $N=197$, $L=12$, the largest useful $r$ is 16, and 47 for $N=577$ at 384 pixels. Because $r$ is fixed, every image in a batch keeps the same shape.
+
+The official ToMe code patches \texttt{timm} 0.4.12 only. Rather than freezing an old environment, we re-implemented the patch for \texttt{timm} 1.0 (LayerScale, QK-norm and fused attention aware). Proportional attention is passed as an additive mask to PyTorch's fused \texttt{scaled\_dot\_product\_attention}, so ToMe and the baseline run the same attention kernel. Unit tests check that (i) $r=0$ reproduces the unmodified model output, (ii) token counts and sizes follow the schedule and the merged sizes always sum to $N$, and (iii) merging, unmerging, size and source tracking match the official implementation within floating-point tolerance for $r\in\{1,8,50,200\}$.
+
+M1 applies ToMe to the trained B1 models at inference only, sweeping $r$. M2 fine-tunes the ViT from the same ImageNet weights with merging active ($r=8$ and 16 at 224 pixels, $r=32$ at 384 pixels) under the same schedule, so the network can adapt to merged tokens.
+
+\subsection{Zero-shot and linear-probe VLMs (Z1, Z2)}
+Z1 is CLIP ViT-B/32~\cite{radford2021clip}; Z2 is SigLIP~2~\cite{tschannen2025siglip2} B/16 at 224 pixels and So400m/14 at 384 pixels. Each class is described by 4--5 prompts (e.g.\ ``a dashcam photo taken in fog'', ``a road scene in heavy fog''); their L2-normalised text embeddings are averaged into one class embedding, and the class with the highest cosine similarity to the image embedding wins. We also report the first prompt alone, to measure what ensembling adds. A linear probe (multinomial logistic regression with class-weight exponent $\alpha=0.5$, $C$ chosen on validation) on the frozen image embeddings isolates the quality of the visual features from that of the prompts.
+
+\section{Experimental Setup}
+\label{sec:setup}
+\textbf{Hardware and software.} All experiments ran on one desktop with an NVIDIA GeForce RTX~5070 (12\,GB) and an AMD Ryzen~7 9700X CPU (8 cores), with PyTorch~2.11 (CUDA~12.8), \texttt{timm}~1.0.30, OpenCLIP~3.3 and Hugging Face Transformers~5.21. Training all eight models took about 3.5 GPU-hours.
+
+\textbf{Training.} We use AdamW~\cite{loshchilov2019adamw} with weight decay 0.05 (not applied to norms, biases and position embeddings), one warm-up epoch followed by cosine decay to 1\% of the peak learning rate, batch size 128 (32 at 384 pixels), bf16 mixed precision, gradient clipping at 1.0, stochastic depth 0.1 and label smoothing 0.1. Training stops when the validation mean macro-F1 has not improved for 3 epochs, and the best validation checkpoint is kept. The epoch budget is 15 for ResNet-50 and DeiT-S, 10 for ViT-B/16 and 6 for ViT-B/16@384 (about one GPU-hour). Each M2 model uses exactly the recipe of its B1 counterpart.
+
+\textbf{Hyper-parameter selection.} The learning rate and the class-weight exponent $\alpha$ were chosen on the validation split with short runs (30\% of the training frames, 3 epochs; Table~\ref{tab:sweep}). The learning-rate sweep used $\alpha=0.5$; ViT-B/16@384 uses half the ViT-B/16 rate because of its $4\times$ smaller batch. With $\alpha=1$ (inverse-frequency weights) the rare-class weights are so large that training collapses (scene accuracy 0.3\%). $\alpha=0.25$ was best: it lifts scene macro-F1 from 46.3 ($\alpha=0$, no weighting) to 57.5 at the same accuracy.
+
+\begin{table}[t]
+\centering
+\caption{Hyper-parameter selection on validation (30\% of the training frames, 3 epochs): mean macro-F1 in \%, selected values in bold. The $\alpha$ sweep uses DeiT-S/16 at its selected learning rate.}
+\label{tab:sweep}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Learning rate & $3{\times}10^{-5}$ & $10^{-4}$ & $3{\times}10^{-4}$ \\
+\midrule
+DeiT-S/16 & 63.6 & 67.9 & \textbf{68.1} \\
+ViT-B/16 & 68.0 & \textbf{69.5} & 67.9 \\
+\midrule
+Learning rate & $3{\times}10^{-4}$ & $10^{-3}$ & $3{\times}10^{-3}$ \\
+\midrule
+ResNet-50 & 62.4 & 66.7 & \textbf{66.9} \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{lcccc}
+\toprule
+Class-weight exponent $\alpha$ & 0 & 0.25 & 0.5 & 1 \\
+\midrule
+Mean macro-F1 & 65.2 & \textbf{69.4} & 68.1 & 42.1 \\
+Scene macro-F1 & 46.3 & \textbf{57.5} & 53.2 & 17.4 \\
+Scene accuracy & 79.0 & 79.3 & 68.5 & 0.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Evaluation.} All accuracies and F1 scores below are on the 10k test frames, which were not used for any choice. Macro-F1 averages the F1 of all classes of a head (a class that is never predicted scores 0); ``mean'' averages the three heads. The rarest classes have only 7--49 test frames (Table~\ref{tab:data}), so a single frame can move a head's macro-F1 by several points. We therefore test differences with a paired bootstrap~\cite{efron1993bootstrap}: the test frames are resampled 1000 times, both models are scored on the same resample, and we report the 95\% interval of the difference.
+
+\textbf{Speed.} FLOPs are counted with PyTorch's \texttt{FlopCounterMode} on one image and reported as multiply-accumulates, the convention of the ToMe paper (17.6\,G for ViT-B/16 at $r=0$ and 8.8\,G at $r=16$). GPU throughput uses batch 64 in bf16 (median of 5 runs of 30 batches, after 10 warm-up batches). Latency uses batch 1: on the GPU in bf16, both eagerly and replayed as a CUDA graph (median of 200 runs after 30 warm-up runs), and on the CPU in fp32 with 4 threads as a proxy for an in-vehicle processor (median of 30 runs after 5 warm-up runs). Times cover the network only (for a VLM its image encoder, as the class embeddings are computed once) and exclude decoding and resizing. Nothing else ran on the GPU during timing.
+
+\section{Results}
+\label{sec:results}
+
+\input{tables/main}
+
+\subsection{Trained classifiers (B0, B1)}
+Table~\ref{tab:main} lists all results. Among the 224-pixel models, ViT-B/16 is best with 73.6 mean macro-F1 and 86.1\% mean accuracy. ResNet-50 is close (72.7). The paired bootstrap (Table~\ref{tab:boot}) cannot separate the two, while DeiT-S/16 is significantly worse than ViT-B/16 ($-4.7$ macro-F1, $-0.56$ accuracy). At 384 pixels the ViT-B/16 gains 3.4 points of weather macro-F1 and has the best scene accuracy (80.2\%), but its scene macro-F1 is lower, so its mean (73.3) equals that of the 224-pixel model. Both 384-pixel runs reached their best validation score in the last of their 6 epochs, so they are probably under-trained.
+
+Time of day is the easiest head (94\% accuracy). Weather and scene errors concentrate on the rare and on visually adjacent classes (Table~\ref{tab:perclass}, Fig.~\ref{fig:confusion}): \emph{foggy} is recognised in 1 of 13 test frames and \emph{gas stations} in 2 of 7; 34\% of the \emph{residential} and 28\% of the \emph{highway} frames are called \emph{city street}, and 32\% of the \emph{dawn/dusk} frames are called \emph{daytime}.
+
+Against the DLA-34 tagging model of the BDD100K paper (Table~\ref{tab:paper}), whose val split is our test split, the ViT-B/16 raises the average per-class accuracy from 61.1 to 66.8\% for weather and from 50.9 to 64.1\% for scene. The largest gains are on \emph{partly cloudy} (+21.4), \emph{parking lot} (+28.6) and \emph{residential} (+13.2), while \emph{clear} and \emph{city street} stay level: the class-weighted loss trades a little majority-class recall for minority-class recall. The paper's numbers were read from its figure and its training details differ, so the comparison is indicative only.
+
+\input{tables/perclass}
+\input{tables/paper}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{confusion}\\[2pt]
+\includegraphics[width=\textwidth]{confusion_delta_vit_b}
+\caption{Top: row-normalised test confusion matrices of ViT-B/16 (B1) at $r=0$. Bottom: change of the same matrices when ToMe with $r=16$ is applied without retraining (M1), in percentage points, on one colour scale for all three heads; red = more frames in this cell. Rows with fewer than 30 test frames are greyed out, because a single frame changes them by more than 3 points. Numbers in brackets: test frames of rare classes.}
+\label{fig:confusion}
+\end{figure*}
+
+\subsection{Token merging after training (M1)}
+Fig.~\ref{fig:tradeoff} plots accuracy against GPU throughput and CPU latency, and Fig.~\ref{fig:speedup} shows how the FLOP reduction turns into speed. Merging after training costs almost nothing:
+\begin{itemize}
+\item ViT-B/16 with $r=16$ needs 8.8 instead of 17.6 GFLOPs, processes 2156 instead of 1241 images/s on the GPU ($1.74\times$), and runs in 59.5 instead of 100.2\,ms on the CPU ($1.69\times$). Mean macro-F1 changes by $-0.3$ points ($[-1.7, +1.8]$); mean accuracy drops by 0.24 points, which is significant but small. With $r=8$ the difference is $+0.1$ ($[-0.3, +0.4]$).
+\item DeiT-S/16 with $r=16$ is $1.46\times$ faster on the GPU and $1.51\times$ on the CPU (18.1\,ms), with $+0.5$ macro-F1 (not significant) and $-0.25$ accuracy.
+\item ViT-B/16@384 is flat over the whole range. At $r=47$, where only 31 of 577 tokens reach the last block, mean macro-F1 changes by $-0.1$ ($[-0.5, +0.4]$) and accuracy by $+0.03$, at $2.04\times$ fewer FLOPs, $1.76\times$ the GPU throughput and $1.93\times$ the CPU speed (161 instead of 312\,ms).
+\end{itemize}
+Wall-clock speed-up stays below the FLOP reduction (Fig.~\ref{fig:speedup}) because the matching (similarity, sort, gather and scatter) takes time of its own; at small $r$ this overhead exceeds the savings on the GPU ($0.91\times$ at $r=2$). On the CPU, where compute dominates, the speed-up follows the FLOP reduction closely, especially at 384 pixels.
+
+Why is the task so tolerant? Table~\ref{tab:flips} shows that merging changes the prediction of only 0.3--4.7\% of the frames, and these are frames the model was already unsure about: their mean top-class probability is 0.41--0.56, against 0.66--0.87 for frames whose prediction does not change. Flips from correct to wrong and from wrong to correct largely offset each other; the clearest net loss is ViT-B/16 on scene (234 vs.\ 154 frames). Weather, scene type and time of day are properties of the whole image, carried by large uniform regions such as the sky, the road surface or the darkness at night, and these are exactly the redundant tokens that ToMe merges first (Fig.~\ref{fig:mergemaps}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{tradeoff_gpu}\\[4pt]
+\includegraphics[width=\textwidth]{tradeoff_cpu}
+\caption{Test macro-F1 against GPU throughput (top) and CPU latency (bottom), both on log scales. Each M1 curve sweeps the merge rate $r$ of one trained ViT, starting at $r=0$ (hollow marker); throughput grows and latency shrinks as $r$ grows. Stars: models fine-tuned with merging (M2), evaluated at their training $r$. Grey: linear probes on frozen VLM features. Zero-shot VLMs (47--54 mean macro-F1) lie below the plotted range; see Fig.~\ref{fig:vlm}. Dashed lines: 30 and 10\,FPS budgets.}
+\label{fig:tradeoff}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{speedup}
+\caption{Speed-up over $r=0$ for each ViT. FLOPs fall about linearly with $r$; GPU throughput and CPU latency follow them with some overhead. At batch size~1 the eager GPU forward becomes $2.1$--$3.4\times$ \emph{slower} with merging because it is bound by kernel launches (Sec.~\ref{sec:latency}); replaying it as a CUDA graph removes that overhead.}
+\label{fig:speedup}
+\end{figure*}
+
+\input{tables/boot}
+\input{tables/flips}
+
+\subsection{Which conditions break first}
+Fig.~\ref{fig:degradation} follows the per-class F1 as $r$ grows; classes with fewer than 100 test frames are left out, since one frame moves their F1 by several points. Time of day is the most robust head; the losses concentrate on the minority weather classes and on \emph{residential}. At $r=16$ the largest drops are \emph{partly cloudy} ($-2.1$ F1), \emph{rainy} ($-1.9$) and \emph{residential} ($-1.6$) for DeiT-S/16, and \emph{residential} ($-2.0$), \emph{partly cloudy} ($-1.1$) and \emph{overcast}, \emph{snowy} and \emph{highway} ($-1.0$ each) for ViT-B/16. \emph{Clear}, \emph{city street}, \emph{daytime} and \emph{night} stay within 0.5 points. ViT-B/16@384 stays within 0.8 points for every class even at $r=47$.
+
+Our proposal expected \emph{overcast} vs.\ \emph{partly cloudy} and \emph{dawn/dusk} vs.\ \emph{night} to blur first. The data do not confirm this (Table~\ref{tab:pairs}): \emph{overcast}$\rightarrow$\emph{partly cloudy} confusions even decrease, and \emph{dawn/dusk}$\rightarrow$\emph{night} is unchanged. Instead, merging pushes ambiguous frames towards the frequent neighbouring class: \emph{partly cloudy}$\rightarrow$\emph{clear} grows by 6.0 points for DeiT-S/16 (7 for ViT-B/16, Fig.~\ref{fig:confusion}), \emph{residential}$\rightarrow$\emph{city street} by 2.3 and \emph{dawn/dusk}$\rightarrow$\emph{daytime} by 1.5. Merging averages away small, local evidence (a few clouds in a blue sky, the sheen of a wet road, front yards along the street), and the averaged tokens look like the majority class.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{class_degradation}
+\caption{Change of per-class test F1 relative to $r=0$ when ToMe is applied after training (M1), for classes with at least 100 test frames. All panels share the y-axis.}
+\label{fig:degradation}
+\end{figure*}
+
+\input{tables/pairs}
+
+\subsection{Training with merging (M2)}
+Fine-tuning with merging active is not significantly better than merging after training at the same rate (Table~\ref{tab:boot}): $+0.1$ for DeiT-S/16 and $-0.1$ for ViT-B/16 at $r=16$, $+1.1$ ($[-0.7, +3.1]$) for ViT-B/16@384 at $r=32$. On ImageNet, training with ToMe recovers part of the accuracy that off-the-shelf merging loses~\cite{bolya2023tome}; here M1 loses almost nothing, so there is little to recover. The M2 models work equally well without merging and are insensitive to the inference rate (Fig.~\ref{fig:m2}); only ViT-B/16@384 trained at $r=32$ drops by 1.4 points at $r=47$. The practical gain of M2 is cheaper training: training throughput rises $1.59\times$ (DeiT-S/16, $r=16$), $1.71\times$ (ViT-B/16, $r=16$) and $1.40\times$ (ViT-B/16@384, $r=32$), so the 384-pixel model trained in 45 instead of 62 minutes. The ViT-B/16@384 trained with $r=32$ has the best test mean macro-F1 of all models (74.5), although not significantly better than its M1 counterpart.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{m2_recovery}
+\caption{Test mean macro-F1 against the merge rate used at inference, for the off-the-shelf model (M1) and models fine-tuned with merging (M2; star: training rate). All panels span 5 points; differences below about 2 points are within the bootstrap noise (Table~\ref{tab:boot}).}
+\label{fig:m2}
+\end{figure*}
+
+\subsection{Batch-1 latency on the GPU}
+\label{sec:latency}
+Run eagerly at batch size~1, every merged model takes 7.6--7.8\,ms on the GPU, regardless of its size and of $r$, against 2.3--3.6\,ms without merging (Table~\ref{tab:main}). The time Python needs to issue the kernels equals the total time: the GPU waits for kernel launches. ToMe adds about 30 small kernels per block (normalisation, similarity product, max, sort, gathers, scatter-reduce, concatenation and size bookkeeping), so at batch size~1 the eager latency measures launch overhead, not computation. Because $r$ is fixed, all shapes are static and the whole forward can be captured once as a CUDA graph and replayed with identical outputs. Then ViT-B/16 takes 1.70\,ms at $r=0$ and 1.61\,ms at $r=16$, and ViT-B/16@384 3.29 and 2.60\,ms at $r=0$ and $r=47$ ($1.26\times$). DeiT-S/16 remains slower with merging (0.69 vs.\ 1.13\,ms), because at this tiny workload the sequential matching steps cost more than they save. On a GPU, ToMe therefore pays off in throughput, e.g.\ for several cameras or batched processing, rather than in single-frame latency; on the CPU it cuts single-frame latency almost in proportion to the FLOPs.
+
+\subsection{Zero-shot and linear-probe VLMs (Z1, Z2)}
+Zero-shot VLMs are far from the trained models (Fig.~\ref{fig:vlm}, Table~\ref{tab:main}). Their mean macro-F1 is 46.8--54.0, at least 19.5 points below ViT-B/16 ($[-22.1, -16.7]$ for the best zero-shot variant, SigLIP~2 B/16 with one prompt). Time of day works zero-shot (92--93\% accuracy, 70--80 macro-F1), but weather (24--69\% accuracy) and scene (60--73\%) do not. The failures are calibration failures of the prompts: with one prompt, SigLIP~2 So400m calls 54\% of the frames \emph{overcast} and 33\% \emph{partly cloudy}, so it recognises only 5\% of the \emph{clear} frames, and CLIP calls 35\% of the frames \emph{rainy}. Prompt ensembles raise weather macro-F1 for all three models (by 6.7--16.1 points), but lower time-of-day macro-F1 for both SigLIP~2 models (by 6--7 points), and the much larger So400m is not better zero-shot than B/16 (51.8 vs.\ 53.7 with ensembles).
+
+A linear probe on the frozen image embeddings closes most of the gap (68.8--71.8). The information is in the visual features; the text prompts do not retrieve it, partly because BDD100K follows its own conventions (Sec.~\ref{sec:daynight}). The best probe, SigLIP~2 So400m, is within 1.8 macro-F1 of ViT-B/16 (not significant) but 1.0 point lower in accuracy (significant), and needs 335 GFLOPs, 21\,ms on the GPU and 1.9\,s on the CPU per frame, $12\times$ and $19\times$ the time of ViT-B/16. The cheapest probe, on CLIP ViT-B/32 features, reaches 69.3 at 0.9\,ms on the GPU and 32\,ms on the CPU, on par with the fine-tuned DeiT-S/16.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{vlm}
+\caption{Test macro-F1 of the VLMs: zero-shot with one prompt per class, zero-shot with a prompt ensemble, and a linear probe on the frozen image embeddings. Dashed: the trained ViT-B/16 (B1).}
+\label{fig:vlm}
+\end{figure*}
+
+\subsection{Day, night and dusk}
+\label{sec:daynight}
+Weather accuracy is \emph{higher} at night than by day (93 vs.\ 81\%), but its macro-F1 is lower (58--61 vs.\ 66--74; Fig.~\ref{fig:daynight}). The reason is the labels: 83\% of the night test frames are tagged \emph{clear}, and only 23 of 3{,}929 are \emph{overcast} or \emph{partly cloudy}, presumably because the sky cannot be seen. At night the weather task reduces to clear vs.\ rainy vs.\ snowy, which all models handle well, while the few cloudy-night tags are practically unrecognisable. \emph{Dawn/dusk} is the hardest subset for weather (71--75\% accuracy); for scene, accuracy is the same at all times of day (78--80\%), and the macro-F1 differences between subsets hinge on a handful of rare-class frames. The model fine-tuned with merging (ViT-B/16, $r=16$) behaves like the unmerged model in every subset, so merging does not introduce a night-specific weakness.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{daynight}
+\caption{Weather and scene accuracy and macro-F1 on the test frames of each time of day. Night frames are 83\% \emph{clear}, which explains the high night accuracy and low night macro-F1 for weather.}
+\label{fig:daynight}
+\end{figure*}
+
+\subsection{Qualitative results and label quality}
+Fig.~\ref{fig:mergemaps} shows which patches ViT-B/16 merges. The sky collapses first, then the road surface and, at night, nearly the whole dark frame, while light sources, vehicles and building edges keep their own tokens. At $r=16$ only 11 tokens remain, yet the predictions change for 2 of the 6 frames only, both at a class boundary (a rainy night highway becomes \emph{city street}; a dusk frame becomes \emph{dawn/dusk}, which is correct).
+
+Fig.~\ref{fig:failures} shows confident mistakes of ViT-B/16. We inspected the 30 most confident test errors (10 per head). In our judgement, 10 are clearly mislabelled (e.g.\ frames inside a tunnel tagged \emph{city street}, a frame in full daylight tagged \emph{night}, raindrops on the windshield tagged \emph{clear}), 6 are probably mislabelled, and 14 lie on a genuinely ambiguous boundary (wet road vs.\ rain, city street vs.\ residential, daytime vs.\ dusk). None is an unambiguous model error. The list is released with the code\footnote{\url{https://github.com/Heisenberk-Karabay/CMP722-Token-Merging-Dashcam-Scene-Classification} (code and result tables; the trained models are not released).}. Label noise thus bounds the accuracy that can be measured on BDD100K, especially for the boundary classes on which the methods differ.
+
+\begin{figure*}[t]
+\centering
+\IfFileExists{figures/merge_maps.pdf}{\includegraphics[width=\textwidth]{merge_maps}}{\fbox{Figure not included (BDD100K images); create it with \texttt{scripts/visualize.py}.}}
+\caption{Token-merge maps of ViT-B/16 on test frames. Patches merged into one token share its mean colour (white borders separate tokens); the label under each image is the prediction (weather, scene, time of day) at that $r$, the ground truth is above.}
+\label{fig:mergemaps}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\IfFileExists{figures/failures.pdf}{\includegraphics[width=\textwidth]{failures}}{\fbox{Figure not included (BDD100K images); create it with \texttt{scripts/visualize.py}.}}
+\caption{Confident test errors of ViT-B/16 at $r=0$, drawn from the 20 most confident errors of each head. Several are label errors: both tunnel frames are tagged \emph{city street}, and the sunlit frame is tagged \emph{night}.}
+\label{fig:failures}
+\end{figure*}
+
+\subsection{Recommended operating points}
+Table~\ref{tab:oppoint} gives, per latency budget, the model and merge rate with the best \emph{validation} score that fits the budget, and its test score.
+\begin{itemize}
+\item \textbf{CPU, $\le$15\,ms (66\,FPS):} ResNet-50 (72.7 test mean macro-F1).
+\item \textbf{CPU, $\le$20 and $\le$33\,ms:} validation selects DeiT-S/16 ($r=14$ and $r=0$), but this choice rests on 2 validation frames: DeiT-S/16 recognises both \emph{gas station} frames and ResNet-50 one, a difference worth 2.8 points of mean macro-F1 (at 20\,ms the two are tied to 0.01 points). Validation mean accuracy, which does not hinge on single rare-class frames, prefers ResNet-50 (86.1 vs.\ 86.0 and 85.8\%), and so do we: ResNet-50 up to 33\,ms (30\,FPS). The test set confirms this choice: ResNet-50 is 3.8 points better than DeiT-S/16 with $r=0$, which recognises neither \emph{gas stations} nor \emph{foggy} there, and 1.8 points better than with $r=14$.
+\item \textbf{CPU, $\le$66\,ms (15\,FPS):} ViT-B/16 with $r=16$ (59.5\,ms, 73.2--73.3 test macro-F1, M1 or M2). This budget is reachable only through merging: unmerged, ViT-B/16 takes 100\,ms.
+\item \textbf{CPU, $\le$100\,ms (10\,FPS):} ViT-B/16 with $r=4$ (73.5).
+\item \textbf{GPU (CUDA graph), $\le$1 and $\le$2\,ms:} DeiT-S/16 (by the same 2-frame argument ResNet-50 at 0.82\,ms is the safer choice) and ViT-B/16 with $r=6$ (73.8). With more GPU headroom we recommend ViT-B/16@384 trained with $r=32$ (3.1\,ms) for its accuracy, not its macro-F1: on validation the 384-pixel models have the best mean accuracy (87.2\% vs.\ 86.7\% for ViT-B/16 with $r=6$), and of the two at $r=32$ this one has the higher macro-F1 (74.8 vs.\ 71.8). By validation macro-F1 alone, ViT-B/16 (78.3) would remain the choice. On test its accuracy is 0.9 points higher than that of ViT-B/16 with $r=6$ ($[+0.6, +1.1]$), while the macro-F1 difference ($+0.8$, $[-1.8, +2.9]$) is not significant.
+\end{itemize}
+
+\input{tables/oppoint}
+
+\section{Demonstration}
+A Gradio application (\texttt{app/demo.py}) takes a dashcam image or video clip and shows the predicted weather, scene and time of day with confidences, the model-only and end-to-end frame rate, a slider for the merge rate $r$, the token-merge map of the current frame, and the zero-shot SigLIP~2 answer side by side. Any trained model (B1 or M2) can be selected. On a GPU the demo times the CUDA-graph replay of the model (one graph is captured per model and $r$) and, for comparison, the eager forward, so the effect of Sec.~\ref{sec:latency} can be seen live. Demo inputs are held-out BDD100K test frames and six held-out BDD100K driving clips (rainy night, snowy day, tunnel, highway at dusk, fog, clear city day). The clips are read directly from the 1.9\,TB video archive through HTTP range requests, so only about 120\,MB had to be downloaded.
+
+\section{Discussion and Limitations}
+\textbf{Merging suits the task.} Driving conditions are global image properties, and dashcam frames are dominated by large uniform regions. ToMe removes this redundancy first, so a ViT loses at most 0.25 points of mean accuracy at half the FLOPs, and nothing measurable at 384 pixels with only 5\% of the tokens in the last block. Training with merging is not needed for accuracy here; it is still worth using for its cheaper training.
+
+\textbf{Speed depends on where the model runs.} FLOPs predict CPU latency and GPU throughput well, but not batch-1 GPU latency, which an eager PyTorch forward spends launching kernels. ToMe's fixed merge rate keeps shapes static, so the model can be compiled into a CUDA graph; any deployment of ToMe at batch size~1 should do this (or use an ahead-of-time compiler) before measuring. Our CPU numbers come from 4 threads of a desktop CPU in fp32, not from the laptop CPU our proposal had planned; an automotive SoC, an NPU or an optimising runtime (ONNX Runtime, TensorRT) can change the ratios, and its support for ToMe's sort and gather operations would need to be checked.
+
+\textbf{Zero-shot is not enough.} General-purpose VLMs encode the conditions (their linear probes are competitive) but do not map them to BDD100K's labels through prompts: their weather predictions are dominated by a model-specific bias towards a few classes, and the dataset follows its own conventions (night frames are \emph{clear} unless rain or snow is visible). A few thousand labelled frames and a linear layer close most of the gap; fine-tuning a compact ViT closes the rest at a fraction of the cost.
+
+\textbf{Limitations.} (i) Labels: in our audit none of the 30 most confident errors was an unambiguous model error, so label noise limits what can be measured, especially for \emph{dawn/dusk}, \emph{residential} and the cloud classes. (ii) Rare classes: \emph{foggy}, \emph{tunnel} and \emph{gas stations} have 13, 27 and 7 test frames and 13, 13 and 2 validation frames, which makes macro-F1, early stopping and operating-point selection noisy (Sec.~\ref{sec:results}); the bootstrap captures the test-sampling part of this noise but not training noise, since each configuration was trained once. (iii) The 384-pixel models were trained for 6 epochs only and were still improving. (iv) We classify single frames; video offers temporal context, and smoothing predictions over a few frames would likely remove many of the low-confidence flips that merging causes.
+
+\section{Conclusion}
+On BDD100K driving-condition recognition, a fine-tuned ViT-B/16 reaches 73.6 mean macro-F1 and clearly improves on the paper's tagging baseline for the minority classes. Token Merging applied after training halves its FLOPs, speeds it up $1.7\times$ on the GPU and the CPU, and leaves mean macro-F1 statistically unchanged at a small but significant cost of 0.24 points of mean accuracy; it lets a ViT-B/16 meet a 66\,ms (15\,FPS) CPU budget that it otherwise misses. Training with merging adds no accuracy but trains $1.4$--$1.7\times$ faster. Merging fails gracefully: only low-confidence frames change, drifting from minority classes such as \emph{partly cloudy} and \emph{residential} to their frequent neighbours. At batch size~1 on a GPU, ToMe has to be combined with CUDA graphs to be faster at all. Zero-shot VLMs are about 20 points behind and are not a substitute for task-specific training; a linear probe on their features is a reasonable but slow alternative. For a 30\,FPS CPU budget we recommend ResNet-50; for 10--15\,FPS, ViT-B/16 with ToMe $r=16$; with a GPU, ViT-B/16 with $r=6$ within 2\,ms, or ViT-B/16@384 fine-tuned with $r=32$ (3.1\,ms) where mean accuracy matters most.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

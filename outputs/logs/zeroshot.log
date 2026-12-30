@@ -1,0 +1,13 @@
+[clip_b32_zs1] weather: acc 0.3134 F1 0.3046 | scene: acc 0.6035 F1 0.3142 | timeofday: acc 0.9226 F1 0.7860 | mean F1 0.4683
+[clip_b32_zs] weather: acc 0.5075 F1 0.4162 | scene: acc 0.6577 F1 0.3568 | timeofday: acc 0.9295 F1 0.7989 | mean F1 0.5240
+[clip_b32_probe] weather: acc 0.8040 F1 0.6066 | scene: acc 0.7736 F1 0.6253 | timeofday: acc 0.9307 F1 0.8467 | mean F1 0.6929
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+[transformers] Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 31999), got 49406. This may result in unexpected behavior.
+[transformers] Model config: eos_token_id must be `None` or an integer within the vocabulary (between 0 and 31999), got 49407. This may result in unexpected behavior.
+W1027 03:13:39.761000 11232 Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+[siglip2_b16_zs1] weather: acc 0.5695 F1 0.4017 | scene: acc 0.7305 F1 0.4318 | timeofday: acc 0.9309 F1 0.7878 | mean F1 0.5404
+[siglip2_b16_zs] weather: acc 0.6898 F1 0.4694 | scene: acc 0.7299 F1 0.4240 | timeofday: acc 0.9219 F1 0.7173 | mean F1 0.5369
+[siglip2_b16_probe] weather: acc 0.8116 F1 0.6259 | scene: acc 0.7754 F1 0.5902 | timeofday: acc 0.9328 F1 0.8482 | mean F1 0.6881
+[siglip2_so400m_zs1] weather: acc 0.2366 F1 0.3029 | scene: acc 0.6989 F1 0.4151 | timeofday: acc 0.9158 F1 0.7567 | mean F1 0.4916
+[siglip2_so400m_zs] weather: acc 0.5930 F1 0.4638 | scene: acc 0.6854 F1 0.3922 | timeofday: acc 0.9185 F1 0.6986 | mean F1 0.5182
+[siglip2_so400m_probe] weather: acc 0.8347 F1 0.6501 | scene: acc 0.7907 F1 0.6610 | timeofday: acc 0.9276 F1 0.8419 | mean F1 0.7177

@@ -1,0 +1,24 @@
+{
+  "backbone": "deit_s",
+  "root": "data",
+  "out": "outputs\\runs\\deit_s_tome16",
+  "epochs": 15,
+  "batch_size": 128,
+  "lr": 0.0003,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1.0,
+  "smoothing": 0.1,
+  "drop_path": 0.1,
+  "cw_alpha": 0.25,
+  "head_weights": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "train_r": 16,
+  "patience": 3,
+  "subset": 1.0,
+  "workers": 12,
+  "seed": 0,
+  "max_steps": 0
+}

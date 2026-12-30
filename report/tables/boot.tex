@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{Paired bootstrap of test differences (1000 resamples of the 10k test frames, both models scored on the same resample): mean macro-F1 and mean accuracy difference (pp) with 95\% interval. An interval that contains 0 means the difference is not significant.}
+\label{tab:boot}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}
+\toprule
+Comparison & $\Delta$ mean F1 & $\Delta$ mean acc \\
+\midrule
+ViT-B/16 vs ResNet-50 & +0.9 [-1.0, +3.2] & +0.09 [-0.21, +0.39] \\
+ViT-B/16 vs DeiT-S/16 & +4.7 [+1.6, +7.2] & +0.56 [+0.27, +0.85] \\
+DeiT-S + ToMe $r=16$ vs $r=0$ (M1) & +0.5 [-0.7, +2.1] & -0.25 [-0.43, -0.05] \\
+ViT-B + ToMe $r=8$ vs $r=0$ (M1) & +0.1 [-0.3, +0.4] & -0.01 [-0.14, +0.11] \\
+ViT-B + ToMe $r=16$ vs $r=0$ (M1) & -0.3 [-1.7, +1.8] & -0.24 [-0.43, -0.04] \\
+ViT-B@384 + ToMe $r=32$ vs $r=0$ (M1) & +0.2 [-0.1, +0.4] & +0.01 [-0.09, +0.11] \\
+ViT-B@384 + ToMe $r=47$ vs $r=0$ (M1) & -0.1 [-0.5, +0.4] & +0.03 [-0.11, +0.17] \\
+DeiT-S at $r=16$: M2 vs M1 & +0.1 [-2.4, +2.7] & -0.03 [-0.36, +0.24] \\
+ViT-B at $r=16$: M2 vs M1 & -0.1 [-2.4, +2.0] & +0.25 [-0.01, +0.50] \\
+ViT-B@384 at $r=32$: M2 vs M1 & +1.1 [-0.7, +3.1] & -0.01 [-0.20, +0.16] \\
+ViT-B@384 at $r=47$: M2 vs M1 & -0.1 [-0.8, +0.6] & -0.03 [-0.23, +0.14] \\
+SigLIP2 So400m probe vs ViT-B/16 & -1.8 [-5.2, +1.4] & -1.04 [-1.42, -0.67] \\
+SigLIP2 B/16 zero-shot vs ViT-B/16 & -19.5 [-22.1, -16.7] & -11.78 [-12.25, -11.26] \\
+\bottomrule
+\end{tabular}
+\end{table}

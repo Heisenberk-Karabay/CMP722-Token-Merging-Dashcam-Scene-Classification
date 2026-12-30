@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\caption{Frames per class in our splits. Val is a session-grouped, class-stratified 10\% of the official train split; test is the official val split. ``undefined'' frames are masked per head.}
+\label{tab:data}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrr}
+\toprule
+Head & Class & Train & Val & Test \\
+\midrule
+Weather & clear & 33{,}673 & 3{,}739 & 5{,}346 \\
+ & overcast & 7{,}903 & 881 & 1{,}239 \\
+ & partly cloudy & 4{,}397 & 488 & 738 \\
+ & rainy & 4{,}577 & 506 & 738 \\
+ & snowy & 5{,}024 & 547 & 769 \\
+ & foggy & 117 & 13 & 13 \\
+ & undefined & 7{,}305 & 826 & 1{,}157 \\
+\midrule
+Scene & city street & 39{,}209 & 4{,}369 & 6{,}112 \\
+ & highway & 15{,}655 & 1{,}758 & 2{,}499 \\
+ & residential & 7{,}328 & 777 & 1{,}253 \\
+ & parking lot & 340 & 38 & 49 \\
+ & tunnel & 116 & 13 & 27 \\
+ & gas stations & 25 & 2 & 7 \\
+ & undefined & 323 & 43 & 53 \\
+\midrule
+Time of day & daytime & 33{,}103 & 3{,}694 & 5{,}258 \\
+ & night & 25{,}253 & 2{,}775 & 3{,}929 \\
+ & dawn/dusk & 4{,}516 & 516 & 778 \\
+ & undefined & 124 & 15 & 35 \\
+\midrule
+Total & & 62{,}996 & 7{,}000 & 10{,}000 \\
+\bottomrule
+\end{tabular}
+\end{table}

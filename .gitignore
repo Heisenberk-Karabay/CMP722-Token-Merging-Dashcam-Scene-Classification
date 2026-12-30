@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+outputs/runs/*/best.pt
+outputs/sweep/*/best.pt
+outputs/features/
+outputs/**/*.npz
+tools/
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+.gradio/
+# BDD100K content: do not publish
+app/examples/
+outputs/demo/
+report/figures/merge_maps.*
+report/figures/failures.*
+*.pt
+*.mp4
+.pytest_cache/

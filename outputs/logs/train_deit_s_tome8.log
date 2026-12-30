@@ -1,0 +1,53 @@
+[train] deit_s size 224 train 62996 val 7000 params 21.7M r_train 8
+  it 100/492 loss 3.8301 weather 1.507 scene 1.679 timeofday 0.644 lr 6.16e-05 269 img/s
+  it 200/492 loss 3.4630 weather 1.303 scene 1.586 timeofday 0.574 lr 1.23e-04 438 img/s
+  it 300/492 loss 3.3104 weather 1.223 scene 1.541 timeofday 0.547 lr 1.84e-04 555 img/s
+  it 400/492 loss 3.2308 weather 1.183 scene 1.515 timeofday 0.532 lr 2.45e-04 640 img/s
+[epoch 1/15] loss 3.1870 701 img/s 90s | val weather: acc 0.8303 F1 0.6074 | scene: acc 0.7572 F1 0.4325 | timeofday: acc 0.9422 F1 0.8383 | mean F1 0.6261
+  it 100/492 loss 2.9665 weather 1.054 scene 1.425 timeofday 0.487 lr 3.00e-04 1061 img/s
+  it 200/492 loss 2.9568 weather 1.052 scene 1.421 timeofday 0.484 lr 2.99e-04 1120 img/s
+  it 300/492 loss 2.9497 weather 1.048 scene 1.420 timeofday 0.482 lr 2.99e-04 1141 img/s
+  it 400/492 loss 2.9474 weather 1.046 scene 1.419 timeofday 0.482 lr 2.98e-04 1152 img/s
+[epoch 2/15] loss 2.9454 1158 img/s 54s | val weather: acc 0.8403 F1 0.6465 | scene: acc 0.7863 F1 0.5056 | timeofday: acc 0.9413 F1 0.8626 | mean F1 0.6716
+  it 100/492 loss 2.8877 weather 1.017 scene 1.397 timeofday 0.473 lr 2.95e-04 1093 img/s
+  it 200/492 loss 2.8796 weather 1.014 scene 1.396 timeofday 0.470 lr 2.93e-04 1138 img/s
+  it 300/492 loss 2.8841 weather 1.017 scene 1.396 timeofday 0.472 lr 2.90e-04 1153 img/s
+  it 400/492 loss 2.8854 weather 1.019 scene 1.395 timeofday 0.471 lr 2.88e-04 1161 img/s
+[epoch 3/15] loss 2.8866 1166 img/s 54s | val weather: acc 0.8382 F1 0.6487 | scene: acc 0.7799 F1 0.5544 | timeofday: acc 0.9357 F1 0.8555 | mean F1 0.6862
+  it 100/492 loss 2.8347 weather 0.993 scene 1.374 timeofday 0.467 lr 2.82e-04 1081 img/s
+  it 200/492 loss 2.8410 weather 0.998 scene 1.376 timeofday 0.468 lr 2.79e-04 1131 img/s
+  it 300/492 loss 2.8448 weather 0.998 scene 1.377 timeofday 0.470 lr 2.75e-04 1149 img/s
+  it 400/492 loss 2.8488 weather 1.001 scene 1.378 timeofday 0.470 lr 2.71e-04 1158 img/s
+[epoch 4/15] loss 2.8488 1164 img/s 54s | val weather: acc 0.8409 F1 0.6589 | scene: acc 0.7904 F1 0.5181 | timeofday: acc 0.9440 F1 0.8618 | mean F1 0.6796
+  it 100/492 loss 2.8079 weather 0.986 scene 1.356 timeofday 0.465 lr 2.63e-04 1082 img/s
+  it 200/492 loss 2.8075 weather 0.985 scene 1.358 timeofday 0.465 lr 2.59e-04 1132 img/s
+  it 300/492 loss 2.8072 weather 0.985 scene 1.357 timeofday 0.465 lr 2.54e-04 1149 img/s
+  it 400/492 loss 2.8108 weather 0.988 scene 1.359 timeofday 0.464 lr 2.49e-04 1158 img/s
+[epoch 5/15] loss 2.8114 1164 img/s 54s | val weather: acc 0.8473 F1 0.6626 | scene: acc 0.7796 F1 0.5361 | timeofday: acc 0.9439 F1 0.8616 | mean F1 0.6868
+  it 100/492 loss 2.7749 weather 0.969 scene 1.347 timeofday 0.459 lr 2.39e-04 1078 img/s
+  it 200/492 loss 2.7712 weather 0.970 scene 1.343 timeofday 0.459 lr 2.33e-04 1130 img/s
+  it 300/492 loss 2.7744 weather 0.968 scene 1.347 timeofday 0.460 lr 2.27e-04 1148 img/s
+  it 400/492 loss 2.7703 weather 0.966 scene 1.345 timeofday 0.460 lr 2.21e-04 1157 img/s
+[epoch 6/15] loss 2.7720 1162 img/s 54s | val weather: acc 0.8484 F1 0.6660 | scene: acc 0.7847 F1 0.5818 | timeofday: acc 0.9439 F1 0.8610 | mean F1 0.7029
+  it 100/492 loss 2.7327 weather 0.941 scene 1.333 timeofday 0.459 lr 2.10e-04 1069 img/s
+  it 200/492 loss 2.7214 weather 0.938 scene 1.325 timeofday 0.458 lr 2.03e-04 1124 img/s
+  it 300/492 loss 2.7269 weather 0.944 scene 1.324 timeofday 0.458 lr 1.97e-04 1145 img/s
+  it 400/492 loss 2.7284 weather 0.945 scene 1.326 timeofday 0.457 lr 1.91e-04 1155 img/s
+[epoch 7/15] loss 2.7286 1161 img/s 54s | val weather: acc 0.8456 F1 0.6632 | scene: acc 0.7909 F1 0.6661 | timeofday: acc 0.9419 F1 0.8470 | mean F1 0.7254
+  it 100/492 loss 2.6774 weather 0.921 scene 1.305 timeofday 0.452 lr 1.78e-04 1078 img/s
+  it 200/492 loss 2.6833 weather 0.925 scene 1.307 timeofday 0.451 lr 1.71e-04 1129 img/s
+  it 300/492 loss 2.6790 weather 0.923 scene 1.305 timeofday 0.450 lr 1.64e-04 1147 img/s
+  it 400/492 loss 2.6760 weather 0.920 scene 1.304 timeofday 0.452 lr 1.58e-04 1157 img/s
+[epoch 8/15] loss 2.6765 1163 img/s 54s | val weather: acc 0.8448 F1 0.6590 | scene: acc 0.7886 F1 0.6351 | timeofday: acc 0.9423 F1 0.8571 | mean F1 0.7171
+  it 100/492 loss 2.6165 weather 0.898 scene 1.273 timeofday 0.445 lr 1.45e-04 1077 img/s
+  it 200/492 loss 2.6182 weather 0.896 scene 1.279 timeofday 0.444 lr 1.38e-04 1129 img/s
+  it 300/492 loss 2.6200 weather 0.896 scene 1.281 timeofday 0.443 lr 1.31e-04 1147 img/s
+  it 400/492 loss 2.6223 weather 0.899 scene 1.280 timeofday 0.444 lr 1.25e-04 1157 img/s
+[epoch 9/15] loss 2.6216 1163 img/s 54s | val weather: acc 0.8427 F1 0.6797 | scene: acc 0.7897 F1 0.6263 | timeofday: acc 0.9437 F1 0.8571 | mean F1 0.7210
+  it 100/492 loss 2.5517 weather 0.874 scene 1.244 timeofday 0.434 lr 1.12e-04 1084 img/s
+  it 200/492 loss 2.5613 weather 0.876 scene 1.250 timeofday 0.435 lr 1.05e-04 1132 img/s
+  it 300/492 loss 2.5587 weather 0.874 scene 1.250 timeofday 0.435 lr 9.90e-05 1150 img/s
+  it 400/492 loss 2.5603 weather 0.874 scene 1.251 timeofday 0.436 lr 9.27e-05 1159 img/s
+[epoch 10/15] loss 2.5574 1164 img/s 54s | val weather: acc 0.8476 F1 0.6754 | scene: acc 0.7867 F1 0.6282 | timeofday: acc 0.9402 F1 0.8556 | mean F1 0.7197
+[train] early stop at epoch 10; best val mean F1 0.7254
+[train] done; best val mean macro-F1 0.7254

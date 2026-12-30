@@ -1,0 +1,2 @@
+[eval] resnet50 r=0: weather: acc 0.8526 F1 0.6877 | scene: acc 0.7877 F1 0.6898 | timeofday: acc 0.9436 F1 0.8626 | mean F1 0.7467
+[eval] resnet50 r=0: weather: acc 0.8573 F1 0.6813 | scene: acc 0.7845 F1 0.6437 | timeofday: acc 0.9399 F1 0.8570 | mean F1 0.7273

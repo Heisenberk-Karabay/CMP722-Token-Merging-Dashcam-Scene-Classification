@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\caption{Per-class accuracy (recall, \%) against the DLA-34 tagging baseline of the BDD100K paper~\cite{yu2020bdd100k}; ``avg'' is the mean over classes (balanced accuracy).}
+\label{tab:paper}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrr}
+\toprule
+Head & Class & DLA-34 & ResNet-50 & ViT-B/16 \\
+\midrule
+Weather & clear & 93.4 & 92.2 & 91.8 \\
+ & overcast & 77.2 & 82.2 & 80.5 \\
+ & partly cloudy & 53.4 & 69.8 & 74.8 \\
+ & rainy & 65.9 & 73.0 & 70.5 \\
+ & snowy & 77.0 & 75.4 & 75.8 \\
+ & foggy & 0.0 & 7.7 & 7.7 \\
+ & \textit{avg} & 61.1 & 66.7 & 66.8 \\
+\midrule
+Scene & city street & 86.1 & 84.3 & 87.0 \\
+ & highway & 67.8 & 70.7 & 68.7 \\
+ & residential & 50.5 & 66.4 & 63.7 \\
+ & parking lot & 30.6 & 61.2 & 59.2 \\
+ & tunnel & 70.4 & 77.8 & 77.8 \\
+ & gas stations & 0.0 & 14.3 & 28.6 \\
+ & \textit{avg} & 50.9 & 62.5 & 64.1 \\
+\bottomrule
+\end{tabular}
+\end{table}

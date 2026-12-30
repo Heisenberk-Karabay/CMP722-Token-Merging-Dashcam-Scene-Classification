@@ -1,0 +1,31 @@
+rank,head,name,true,pred,conf,verdict,note
+0,weather,bec7b5c0-5cf322d9.jpg,clear,overcast,0.945,ambiguous,
+1,weather,ba479cb3-f5cd5cdf.jpg,overcast,rainy,0.929,ambiguous,
+2,weather,b57b533b-58103d3d.jpg,overcast,rainy,0.927,probably mislabelled,
+3,weather,c981c004-35dc44b9.jpg,clear,rainy,0.925,ambiguous,
+4,weather,bd812175-88bdcb99.jpg,overcast,rainy,0.922,probably mislabelled,
+5,weather,c1924b4e-d9f9aca2.jpg,clear,rainy,0.92,mislabelled,raindrops on the windshield
+6,weather,bece8f9e-2c905717.jpg,clear,rainy,0.919,probably mislabelled,
+7,weather,bfaa6e54-fafa90f6.jpg,clear,rainy,0.918,mislabelled,"wet road, reflections"
+8,weather,c17a1579-afd4745a.jpg,clear,snowy,0.917,ambiguous,
+9,weather,c5bbf929-e89aac92.jpg,overcast,partly cloudy,0.916,mislabelled,blue sky with scattered clouds
+0,scene,b1f4491b-09593e90.jpg,city street,tunnel,0.946,mislabelled,frame is inside a tunnel
+1,scene,b8da2353-61f13dfb.jpg,city street,tunnel,0.926,mislabelled,frame is inside a tunnel
+2,scene,b7831880-0327e785.jpg,city street,parking lot,0.906,ambiguous,
+3,scene,c52f53f8-1df973bb.jpg,highway,parking lot,0.899,ambiguous,
+4,scene,bf761516-f03a434a.jpg,city street,highway,0.862,ambiguous,
+5,scene,c53c9807-1eadf674.jpg,city street,residential,0.861,ambiguous,
+6,scene,bf57ea07-3e2c4a5c.jpg,city street,residential,0.859,ambiguous,
+7,scene,c60c04c3-10c3f122.jpg,city street,residential,0.857,ambiguous,
+8,scene,be40bcad-48aead92.jpg,city street,residential,0.855,ambiguous,
+9,scene,c3a048fb-9adc169f.jpg,highway,residential,0.845,mislabelled,narrow street lined with houses
+0,timeofday,c9f5283d-8e8344c6.jpg,night,dawn/dusk,0.96,mislabelled,"sunset sky, still light"
+1,timeofday,b3c939e3-61fb6427.jpg,daytime,dawn/dusk,0.955,probably mislabelled,
+2,timeofday,c37b9726-c2532aba.jpg,daytime,dawn/dusk,0.953,mislabelled,"dark sky, lights on"
+3,timeofday,c28cecbb-11796cf6.jpg,daytime,dawn/dusk,0.95,probably mislabelled,
+4,timeofday,b8a135c9-d4ff358a.jpg,daytime,dawn/dusk,0.949,ambiguous,
+5,timeofday,bfea6630-1ddff719.jpg,daytime,dawn/dusk,0.949,ambiguous,
+6,timeofday,c2d051a0-33d3efce.jpg,night,daytime,0.946,mislabelled,full daylight
+7,timeofday,bd1c6dd5-1534269e.jpg,daytime,dawn/dusk,0.946,ambiguous,
+8,timeofday,bedcfa26-332689fc.jpg,daytime,dawn/dusk,0.945,probably mislabelled,
+9,timeofday,c359f52e-d1916e72.jpg,daytime,night,0.942,mislabelled,"dark, street lamps lit"

@@ -1,0 +1,14 @@
+[eval] vit_b_384 r=0: weather: acc 0.8659 F1 0.6887 | scene: acc 0.8057 F1 0.6001 | timeofday: acc 0.9457 F1 0.8666 | mean F1 0.7184
+[eval] vit_b_384 r=8: weather: acc 0.8649 F1 0.6873 | scene: acc 0.8060 F1 0.6001 | timeofday: acc 0.9453 F1 0.8656 | mean F1 0.7177
+[eval] vit_b_384 r=16: weather: acc 0.8644 F1 0.6868 | scene: acc 0.8055 F1 0.5996 | timeofday: acc 0.9455 F1 0.8663 | mean F1 0.7176
+[eval] vit_b_384 r=24: weather: acc 0.8672 F1 0.6905 | scene: acc 0.8067 F1 0.6003 | timeofday: acc 0.9457 F1 0.8668 | mean F1 0.7192
+[eval] vit_b_384 r=32: weather: acc 0.8659 F1 0.6861 | scene: acc 0.8058 F1 0.6026 | timeofday: acc 0.9453 F1 0.8658 | mean F1 0.7182
+[eval] vit_b_384 r=40: weather: acc 0.8665 F1 0.6875 | scene: acc 0.8058 F1 0.5991 | timeofday: acc 0.9449 F1 0.8646 | mean F1 0.7171
+[eval] vit_b_384 r=47: weather: acc 0.8667 F1 0.6876 | scene: acc 0.8064 F1 0.6044 | timeofday: acc 0.9449 F1 0.8639 | mean F1 0.7186
+[eval] vit_b_384 r=0: weather: acc 0.8680 F1 0.7121 | scene: acc 0.8018 F1 0.6277 | timeofday: acc 0.9415 F1 0.8592 | mean F1 0.7330
+[eval] vit_b_384 r=8: weather: acc 0.8678 F1 0.7114 | scene: acc 0.8021 F1 0.6312 | timeofday: acc 0.9413 F1 0.8585 | mean F1 0.7337
+[eval] vit_b_384 r=16: weather: acc 0.8685 F1 0.7118 | scene: acc 0.8009 F1 0.6285 | timeofday: acc 0.9413 F1 0.8585 | mean F1 0.7329
+[eval] vit_b_384 r=24: weather: acc 0.8701 F1 0.7136 | scene: acc 0.8009 F1 0.6249 | timeofday: acc 0.9418 F1 0.8597 | mean F1 0.7328
+[eval] vit_b_384 r=32: weather: acc 0.8700 F1 0.7128 | scene: acc 0.8005 F1 0.6327 | timeofday: acc 0.9412 F1 0.8582 | mean F1 0.7346
+[eval] vit_b_384 r=40: weather: acc 0.8706 F1 0.7091 | scene: acc 0.8017 F1 0.6333 | timeofday: acc 0.9416 F1 0.8590 | mean F1 0.7338
+[eval] vit_b_384 r=47: weather: acc 0.8704 F1 0.7121 | scene: acc 0.8009 F1 0.6284 | timeofday: acc 0.9408 F1 0.8563 | mean F1 0.7323

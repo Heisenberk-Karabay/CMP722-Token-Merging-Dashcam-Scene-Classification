@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{Test frames whose prediction changes between $r=0$ and the largest $r$ (off-the-shelf). Conf.: mean top-class probability at $r=0$ of the frames that flip vs.\ those that do not; $\checkmark{\rightarrow}\times$: correct at $r=0$, wrong after merging, and vice versa.}
+\label{tab:flips}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Conf.\ at $r=0$} & & \\
+\cmidrule(lr){4-5}
+Model & Head & Flips & flip & stable & $\checkmark{\rightarrow}\times$ & $\times{\rightarrow}\checkmark$ \\
+\midrule
+DeiT-S/16, $r=16$ & Weather & 3.8\% & 0.51 & 0.78 & 167 & 134 \\
+ & Scene & 3.5\% & 0.43 & 0.68 & 178 & 144 \\
+ & Time of day & 0.7\% & 0.54 & 0.87 & 37 & 35 \\
+\midrule
+ViT-B/16, $r=16$ & Weather & 4.7\% & 0.53 & 0.78 & 186 & 174 \\
+ & Scene & 4.3\% & 0.45 & 0.68 & 234 & 154 \\
+ & Time of day & 1.3\% & 0.56 & 0.87 & 52 & 75 \\
+\midrule
+ViT-B/16@384, $r=47$ & Weather & 2.7\% & 0.47 & 0.78 & 95 & 116 \\
+ & Scene & 1.8\% & 0.41 & 0.66 & 85 & 76 \\
+ & Time of day & 0.3\% & 0.50 & 0.87 & 17 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}

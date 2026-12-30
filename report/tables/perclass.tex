@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Per-class test precision / recall / F1 (\%) of ViT-B/16. $n$: test frames.}
+\label{tab:perclass}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+Head & Class & $n$ & P & R & F1 \\
+\midrule
+Weather & clear & 5346 & 92.9 & 91.8 & 92.3 \\
+ & overcast & 1239 & 73.7 & 80.5 & 76.9 \\
+ & partly cloudy & 738 & 61.2 & 74.8 & 67.3 \\
+ & rainy & 738 & 83.7 & 70.5 & 76.5 \\
+ & snowy & 769 & 85.0 & 75.8 & 80.1 \\
+ & foggy & 13 & 50.0 & 7.7 & 13.3 \\
+\midrule
+Scene & city street & 6112 & 82.1 & 87.0 & 84.5 \\
+ & highway & 2499 & 78.3 & 68.7 & 73.2 \\
+ & residential & 1253 & 66.1 & 63.7 & 64.9 \\
+ & parking lot & 49 & 60.4 & 59.2 & 59.8 \\
+ & tunnel & 27 & 84.0 & 77.8 & 80.8 \\
+ & gas stations & 7 & 66.7 & 28.6 & 40.0 \\
+\midrule
+Time of day & daytime & 5258 & 94.9 & 94.1 & 94.5 \\
+ & night & 3929 & 98.4 & 98.7 & 98.6 \\
+ & dawn/dusk & 778 & 63.1 & 65.7 & 64.4 \\
+\bottomrule
+\end{tabular}
+\end{table}

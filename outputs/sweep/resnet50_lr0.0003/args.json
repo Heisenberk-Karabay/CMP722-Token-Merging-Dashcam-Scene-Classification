@@ -1,0 +1,24 @@
+{
+  "backbone": "resnet50",
+  "root": "data",
+  "out": "outputs\\sweep\\resnet50_lr0.0003",
+  "epochs": 3,
+  "batch_size": 128,
+  "lr": 0.0003,
+  "weight_decay": 0.05,
+  "warmup_epochs": 0.5,
+  "smoothing": 0.1,
+  "drop_path": 0.1,
+  "cw_alpha": 0.5,
+  "head_weights": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "train_r": 0,
+  "patience": 99,
+  "subset": 0.3,
+  "workers": 12,
+  "seed": 0,
+  "max_steps": 0
+}
