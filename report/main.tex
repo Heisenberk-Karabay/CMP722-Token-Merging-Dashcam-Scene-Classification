@@ -1,12 +1,13 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{xcolor}
-\usepackage{url}
+\usepackage[hyphens]{url}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
 % many full-width figures: let up to two share the top of a page
@@ -73,8 +74,10 @@ We study both questions on BDD100K~\cite{yu2020bdd100k}: given a single dashcam 
 \subsection{Multi-task classifiers (B0, B1)}
 A shared backbone produces one feature vector per frame; three linear heads predict weather, scene and time of day. B0 uses ResNet-50~\cite{he2016resnet}; B1 uses DeiT-S/16~\cite{touvron2021deit} and ViT-B/16 (AugReg~\cite{steiner2022augreg} ImageNet-21k$\rightarrow$1k weights) at 224 pixels, and ViT-B/16 at 384 pixels, where merging saves the most. All start from ImageNet-pretrained \texttt{timm} weights. The loss is
 \begin{equation}
-\mathcal{L}=\sum_{h\in\{\mathrm{wea},\mathrm{sce},\mathrm{tod}\}} \frac{\sum_i m_{ih}\, w^h_{y_{ih}}\, \ell_{\mathrm{CE}}^{\mathrm{ls}}(\mathbf{z}_{ih}, y_{ih})}{\sum_i m_{ih}\, w^h_{y_{ih}}},
-\qquad w^h_c\propto n_{hc}^{-\alpha},
+\begin{gathered}
+\mathcal{L}=\sum_{h\in\{\mathrm{wea},\mathrm{sce},\mathrm{tod}\}} \frac{\sum_i m_{ih}\, w^h_{y_{ih}}\, \ell_{\mathrm{CE}}^{\mathrm{ls}}(\mathbf{z}_{ih}, y_{ih})}{\sum_i m_{ih}\, w^h_{y_{ih}}},\\
+w^h_c\propto n_{hc}^{-\alpha},
+\end{gathered}
 \end{equation}
 where $m_{ih}$ masks undefined tags, $\ell^{\mathrm{ls}}_{\mathrm{CE}}$ is cross-entropy with label smoothing 0.1 and the class weights $w^h_c$ (normalised to a sample-weighted mean of 1) counter the class imbalance; $\alpha$ is selected on validation (Sec.~\ref{sec:setup}).
 
@@ -270,7 +273,7 @@ Table~\ref{tab:oppoint} gives, per latency budget, the model and merge rate with
 \input{tables/oppoint}
 
 \section{Demonstration}
-A Gradio application (\texttt{app/demo.py}) takes a dashcam image or video clip and shows the predicted weather, scene and time of day with confidences, the model-only and end-to-end frame rate, a slider for the merge rate $r$, the token-merge map of the current frame, and the zero-shot SigLIP~2 answer side by side. Any trained model (B1 or M2) can be selected. On a GPU the demo times the CUDA-graph replay of the model (one graph is captured per model and $r$) and, for comparison, the eager forward, so the effect of Sec.~\ref{sec:latency} can be seen live. Demo inputs are held-out BDD100K test frames and six held-out BDD100K driving clips (rainy night, snowy day, tunnel, highway at dusk, fog, clear city day). The clips are read directly from the 1.9\,TB video archive through HTTP range requests, so only about 120\,MB had to be downloaded.
+A Gradio application (\texttt{app/demo.py}) takes a dashcam image or video clip and shows the predicted weather, scene and time of day with confidences, the model-only and end-to-end frame rate, a slider for the merge rate $r$, the token-merge map of the current frame, and the zero-shot SigLIP~2 answer side by side. Any trained model (B1 or M2) can be selected. On a GPU the demo times the CUDA-graph replay of the model (one graph is captured per model and $r$) and, for comparison, the eager forward, so the effect of Sec.~\ref{sec:latency} can be seen live. Demo inputs are held-out BDD100K test frames and six held-out BDD100K driving clips (rainy night, snowy day, tunnel, highway at dusk, fog, clear city day). The clips are read directly from the 1.9\,TB video archive through HTTP range requests, so only about 120\,MB had to be downloaded. As an informal check outside BDD100K, we also ran the demo on two openly licensed dashcam clips from Germany and Estonia\footnote{``C\"acilienbr\"ucke Oldenburg (Dashcam)'' by Jacek Ru\.zyczka, CC BY-SA 4.0, and ``Metskitsed autoteel'' by Virgo Siil, CC0 1.0; both from Wikimedia Commons (\url{https://commons.wikimedia.org}).}: judged by eye, since the clips have no ground-truth labels, the weather and time of day predicted by ViT-B/16 ($r=8$) and ViT-B/16@384 ($r=32$, M2) were plausible in all but one of the 32 sampled frames, while the scene label was less stable, partly because a forest road matches none of the six classes.
 
 \section{Discussion and Limitations}
 \textbf{Merging suits the task.} Driving conditions are global image properties, and dashcam frames are dominated by large uniform regions. ToMe removes this redundancy first, so a ViT loses at most 0.25 points of mean accuracy at half the FLOPs, and nothing measurable at 384 pixels with only 5\% of the tokens in the last block. Training with merging is not needed for accuracy here; it is still worth using for its cheaper training.

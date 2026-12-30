@@ -156,7 +156,7 @@ def bootstrap_table(md, n_boot=1000, seed=0):
              r"both models scored on the same resample): mean macro-F1 and mean accuracy difference "
              r"(pp) with 95\% interval. An interval that contains 0 means the difference is not significant.}",
              r"\label{tab:boot}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
-             r"\begin{tabular}{lrr}", r"\toprule", r"Comparison & $\Delta$ mean F1 & $\Delta$ mean acc \\",
+             r"\resizebox{\columnwidth}{!}{%", r"\begin{tabular}{lrr}", r"\toprule", r"Comparison & $\Delta$ mean F1 & $\Delta$ mean acc \\",
              r"\midrule"]
     md.append(f"\n### Paired bootstrap, test ({n_boot} resamples): difference in pp, 95% interval\n\n"
               "| Comparison | d mean F1 | 95% CI | d mean acc | 95% CI |\n|---|---|---|---|---|")
@@ -170,7 +170,7 @@ def bootstrap_table(md, n_boot=1000, seed=0):
         lines.append(f"{name} & {f0:+.1f} [{f_lo:+.1f}, {f_hi:+.1f}] & {a0:+.2f} [{a_lo:+.2f}, {a_hi:+.2f}] \\\\")
         md.append(f"| {name.replace('$', '')} | {f0:+.1f} | [{f_lo:+.1f}, {f_hi:+.1f}] | {a0:+.2f} | "
                   f"[{a_lo:+.2f}, {a_hi:+.2f}] |")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
     (TAB / "boot.tex").write_text("\n".join(lines))
 
 
@@ -180,7 +180,7 @@ def flip_table(md, cases=(("deit_s", 16), ("vit_b", 16), ("vit_b_384", 47))):
              r"\caption{Test frames whose prediction changes between $r=0$ and the largest $r$ (off-the-shelf). "
              r"Conf.: mean top-class probability at $r=0$ of the frames that flip vs.\ those that do not; "
              r"$\checkmark{\rightarrow}\times$: correct at $r=0$, wrong after merging, and vice versa.}",
-             r"\label{tab:flips}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
+             r"\label{tab:flips}", r"\footnotesize", r"\setlength{\tabcolsep}{2pt}",
              r"\begin{tabular}{llrrrrr}", r"\toprule",
              r" & & & \multicolumn{2}{c}{Conf.\ at $r=0$} & & \\", r"\cmidrule(lr){4-5}",
              r"Model & Head & Flips & flip & stable & $\checkmark{\rightarrow}\times$ & $\times{\rightarrow}\checkmark$ \\",
@@ -373,7 +373,7 @@ def operating_points(bench, md):
              r"Where DeiT-S/16 is selected, its lead rests on 2 validation frames and we recommend "
              r"ResNet-50 instead (see text). "
              r"CPU: fp32, 4 threads (in-vehicle proxy); 33\,ms = 30 FPS. GPU: bf16, CUDA-graph replay.}",
-             r"\label{tab:oppoint}", r"\footnotesize", r"\setlength{\tabcolsep}{3.5pt}",
+             r"\label{tab:oppoint}", r"\footnotesize", r"\setlength{\tabcolsep}{2.5pt}",
              r"\begin{tabular}{lllrrr}", r"\toprule",
              r"Budget & Model & $r$ & ms & Val F1 & Test F1 \\", r"\midrule"]
     md.append("\n### Operating points (selected on val, reported on test)\n\n"
